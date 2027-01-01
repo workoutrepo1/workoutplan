@@ -72,6 +72,7 @@ button.badge{width:100%;font-weight:600}
 #rest{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));max-width:456px;margin:0 auto;z-index:6;background:#5A2140;color:#fff;border-radius:28px;padding:8px 10px 8px 20px;display:none;align-items:center;gap:8px}
 #rest.show{display:flex}.resting #app{padding-bottom:calc(168px + env(safe-area-inset-bottom))}#rest .fun{font-size:26px;flex:1;white-space:nowrap}#rest small{font:600 14px Quicksand,sans-serif;margin-right:8px}
 #rest button{min-width:48px;min-height:44px;padding:0 10px;border-radius:22px;background:#7D3A5C;color:#fff;font-weight:700;font-size:15px}#rest button:last-child{background:#FFD9E3;color:#7E1A42}
+#upd{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));max-width:456px;margin:0 auto;z-index:8;background:#fff;border:2px solid var(--pink);border-radius:26px;padding:6px 6px 6px 18px;display:none;align-items:center;justify-content:space-between;gap:10px;font-weight:700}#upd.show{display:flex}#upd button{min-height:44px;padding:0 20px;border-radius:22px;background:var(--pink);color:#fff;font-weight:700}
 #toast{position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));max-width:440px;margin:0 auto;z-index:9;background:#5A2140;color:#fff;border-radius:24px;padding:12px 18px;display:none;align-items:center;gap:14px}
 #toast.show{display:flex}#toast .fun{font-size:21px}
 dialog{border:0;border-radius:28px;padding:22px;max-width:330px;color:var(--ink);background:#fff}dialog::backdrop{background:rgba(90,33,64,.45)}
@@ -82,11 +83,13 @@ dialog div{display:flex;flex-direction:column;gap:10px;margin-top:16px}
 <body>
 <div id="app"></div>
 <div id="rest"><span class="fun" id="restt"></span><button data-rest="-15" aria-label="15 seconds less">−15</button><button data-rest="15" aria-label="15 seconds more">+15</button><button data-rest="stop" id="restx">Skip</button></div>
+<div id="upd" role="status"><span>A new version is ready</span><button data-update="1">Update</button></div>
 <div id="toast" role="status"></div>
 <dialog id="ask"><p id="askt" style="margin:0"></p><div><button class="big" id="yes"></button><button class="soft" id="no">Cancel</button></div></dialog>
 <input id="file" type="file" accept=".json,application/json" hidden>
 <script>
 'use strict';
+const BUILD=1798841500;
 /* PROGRAM: [id, name, sets, reps, starting lb, note, kind]
    kind: '' = add weight; 'db' = add reps first, then weight; 'fail' = sets to failure; 'pin' = 0 means no pin */
 const PROGRAM=[
@@ -303,7 +306,7 @@ function bucketView(){
   <button class="big" data-do="export">Save my log</button><div class="row" style="gap:10px"><button class="soft" data-do="copy">Copy as text</button><button class="soft" data-do="restore">Restore a log</button></div>
   <div class="card"><h2 style="margin-bottom:6px">Settings</h2>
   <div class="line"><span class="small">Smallest weight jump (lb)</span><span class="seg">${[2.5,5,10].map(n=>`<button data-step="${n}" class="${S.set.step===n?'on':''}" aria-pressed="${S.set.step===n}">${n}</button>`).join('')}</span></div>
-  ${[['light','Lighter week every sixth week'],['hide','Hide After dark names until earned'],['rest','Rest timer between sets']].map(([k,t])=>`<div class="line"><span class="small">${t}</span><span class="seg"><button data-flip="${k}" class="${S.set[k]?'on':''}" aria-pressed="${S.set[k]}" aria-label="${t}">${S.set[k]?'On':'Off'}</button></span></div>`).join('')}${S.set.rest?restPick():''}</div></div>`}
+  ${[['light','Lighter week every sixth week'],['hide','Hide After dark names until earned'],['rest','Rest timer between sets']].map(([k,t])=>`<div class="line"><span class="small">${t}</span><span class="seg"><button data-flip="${k}" class="${S.set[k]?'on':''}" aria-pressed="${S.set[k]}" aria-label="${t}">${S.set[k]?'On':'Off'}</button></span></div>`).join('')}${S.set.rest?restPick():''}<div class="tiny" style="padding:8px 0 2px">Version ${new Date(BUILD*1000).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</div></div></div>`}
 
 function badgesView(){
   const b1=b=>{const got=S.badges[b.id],hid=S.set.hide&&b.dark&&!got,t=`<div class="fun">${hid?'Secret':b.name}</div><div>${hid?'Keep training to find out':(got&&!b.claim?'':b.how)+(got?(b.claim?'. ':'')+'Earned '+new Date(got).toLocaleDateString(undefined,{month:'short',day:'numeric'}):b.claim?'. <u>Tap to claim</u>':'')}</div>`,tag=b.claim?'button':'div';
@@ -337,6 +340,22 @@ function insert(id){if(find.swap)return swapIn(id);const x=EX[id],a=S.active,g=t
 const SCENE=`<svg viewBox="0 0 390 156" width="100%" aria-hidden="true" style="display:block;padding-top:env(safe-area-inset-top)"><rect width="390" height="156" fill="#BFE9F2"/><circle cx="318" cy="52" r="27" fill="#FFD45E"/><g stroke="#FFD45E" stroke-width="6" stroke-linecap="round"><path d="M318 14V6M345 25l6-6M356 52h8M291 25l-6-6M280 52h-8"/></g><path d="M0 92h390v64H0z" fill="#6CCAD5"/><path d="M0 104q16-12 32 0t32 0 32 0 32 0 32 0 32 0 32 0 32 0 32 0 32 0 32 0 32 0 32 0" fill="none" stroke="#FFFFFF" stroke-width="3" opacity=".7"/><path d="M0 128q24-16 49 0t49 0 49 0 49 0 49 0 49 0 49 0 49 0v28H0z" fill="#FFFFFF"/><path d="M0 136q24-16 49 0t49 0 49 0 49 0 49 0 49 0 49 0 49 0v20H0z" fill="#FFF1D2"/><path d="M330 82l14 66" stroke="#B9805A" stroke-width="5" stroke-linecap="round"/><path d="M272 104C276 66 312 52 340 66c22 8 34 20 40 16z" fill="#FFFFFF"/><path d="M272 104C274 70 304 54 330 62L306 99zM330 62c20 0 42 14 50 20l-38 9z" fill="#F2688F"/></svg>`,BOW=`<svg viewBox="0 0 64 46" width="62" height="45" aria-hidden="true"><path d="M30 20C18 2 4 4 4 16s14 16 26 6zM34 20C46 2 60 4 60 16s-14 16-26 6z" fill="#E4608F"/><path d="M29 24l-9 19 8-3 4-13 4 13 8 3-9-19z" fill="#E4608F"/><circle cx="32" cy="21" r="6.5" fill="#C2376B"/></svg>`,PAIL=`<path d="M92 176h166l-22 130q-61 16-122 0z" fill="#FFFFFF"/><path d="M92 176h33l7 135-18-5zM158 176h34l-3 139h-28zM225 176h33l-22 130-18 5z" fill="#F2688F"/><path d="M96 188C60 250 110 290 175 288s115-38 79-100" fill="none" stroke="#FFC94D" stroke-width="7" stroke-linecap="round"/><rect x="84" y="166" width="182" height="20" rx="10" fill="#FFC94D"/> <path d="M300 268l6 13 14 2-10 10 2 14-12-7-13 7 3-14-10-10 14-2z" fill="#FF9A7B" stroke="#FF9A7B" stroke-width="5" stroke-linejoin="round"/><path d="M30 300c0-22 36-22 36 0l-12 8H42z" fill="#FFB9CB"/><path d="M48 285v22M39 288l5 19M57 288l-5 19" stroke="#F2688F" stroke-width="2"/> `;
 function draw(){
   $('app').innerHTML=({today,log:logView,add:addView,custom:customView,done:doneView,plan:planView,bucket:bucketView,badges:badgesView})[view]()+`<nav><div>${[['today','Today'],['plan','Workouts'],['bucket','Bucket'],['badges','Badges']].map(([v,t])=>`<button data-go="${v}" class="${v===view?'on':''}"${v===view?' aria-current="page"':''}>${t}</button>`).join('')}</div></nav>`}
+
+/* ---------- updates: look for a newer index.html on every open; the log is stored separately and is never touched ---------- */
+let newest=0,lastLook=0,touched=false;
+async function look(){
+  if(!location.protocol.startsWith('http')||Date.now()-lastLook<6e4)return;lastLook=Date.now();
+  try{const q=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!q.ok)return;const m=(await q.text()).match(/const BUILD=(\d+);/);
+    if(!m||+m[1]<=BUILD)return;newest=+m[1];
+    if(!touched&&!S.active&&view==='today')update();else $('upd').classList.add('show')}catch(e){}}
+async function update(){
+  let tried=null;try{tried=sessionStorage.getItem('upd');sessionStorage.setItem('upd',String(newest))}catch(e){}
+  if(tried===String(newest)){if(!touched){$('upd').classList.add('show');return}return location.replace(location.pathname+'?v='+newest)}
+  save();try{await fetch(location.pathname,{cache:'reload'})}catch(e){}
+  location.replace(location.pathname+'?v='+newest)}
+document.addEventListener('pointerdown',()=>{touched=true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){touched=false;look()}});
+addEventListener('pageshow',e=>{if(e.persisted){touched=false;look()}});
 
 /* ---------- rest timer (off unless she turns it on) ---------- */
 let restEnd=0,restId=0,audio=null,awake=null;
@@ -387,6 +406,7 @@ document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.go)return go(d.go);if(d.do)return DO[d.do]();
   if(d.pick){if(S.active)return toast('Finish or discard your current workout first.');picked=+d.pick;return draw()}
+  if(d.update)return update();
   if(d.rest){if(d.rest==='stop')return restStop();if(!restEnd)return d.rest>0?restStart(15):restStop();restEnd=Math.max(Date.now(),restEnd+d.rest*1000);return restTick()}
   if(d.secs){S.set.secs=+d.secs;save();return draw()}
   if(d.flip==='rest'&&S.set.rest)restStop();
@@ -413,7 +433,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
   if(t.dataset.in){const[k,i]=t.dataset.in.split(','),v=parseFloat(t.value.replace(',','.'));Number.isNaN(v)?draw():change(k,+i,v)}
   if(t.id==='file'&&t.files[0]){t.files[0].text().then(x=>{let n;try{n=JSON.parse(x)}catch(e){}t.value='';if(!valid(n))return toast('That file isn’t a Beach Babe log.');ask(`Replace everything on this phone with this log (${n.sessions.length} workouts)?`,'Replace',()=>{S=norm(n);save();go('bucket');toast('Log restored.')})})}});
 document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='q'){find.q=t.value;$('results').innerHTML=results()}if(t.dataset.made&&made)made[t.dataset.made]=t.value;if('note'in ev.target.dataset&&report){report.s.note=ev.target.value;save()}});
-save();draw();
+save();draw();look();
 </script>
 </body>
 </html>
